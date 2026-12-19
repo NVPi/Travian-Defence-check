@@ -248,7 +248,7 @@
   <div class="sheet-brand">TRAVIAN DEFENCE PLANNER</div>
   <button id="tab-setup" class="sheet-tab active" onclick="showSheet('setup')">Setup &amp; Alliances (1-3)</button>
   <button id="tab-results" class="sheet-tab" onclick="showSheet('results')">Defence Call Results</button>
-  <button id="tab-defenders" class="sheet-tab" onclick="showSheet('defenders')">Your Defenders Override</button>
+  <button id="tab-defenders" class="sheet-tab" onclick="showSheet('defenders')">Defender Roster</button>
   <button id="tab-enemy" class="sheet-tab" onclick="showSheet('enemy')">Enemy Attack Analysis</button>
   <button id="tab-help" class="sheet-tab" onclick="showSheet('help')">Share &amp; Help</button>
   <div class="sheet-tab-right">
@@ -436,10 +436,10 @@
 
   <section id="sheet-defenders" class="hidden">
     <div class="section-bar green">
-      <span>YOUR DEFENDERS &nbsp;-&nbsp; type or pick from dropdowns to override tribe defaults</span>
+      <span>DEFENDER ROSTER &nbsp;-&nbsp; listed players show only their listed villages; unlisted players keep all villages</span>
       <div style="display:flex; gap:6px;">
         <button class="xl-btn" onclick="addOverrideRow()">+ Add Row</button>
-        <button class="xl-btn xl-btn-red" onclick="clearOverrides()">Clear Overrides</button>
+        <button class="xl-btn xl-btn-red" onclick="clearOverrides()">Clear Roster</button>
       </div>
     </div>
     <div class="table-scroll">
@@ -637,6 +637,12 @@ function calcDistance(x1, y1, x2, y2, mapSize) {
   let dy = Math.abs(y1 - y2);
   if (dy > wrap - dy) dy = wrap - dy;
   return Math.sqrt(dx * dx + dy * dy);
+}
+
+function clampCoord(val) {
+  const n = parseInt(val, 10);
+  if (isNaN(n)) return 0;
+  return Math.max(-state.mapSize, Math.min(state.mapSize, n));
 }
 
 function calcTravelSeconds(dist, baseSpeed, tsLevel) {
@@ -840,8 +846,8 @@ function saveSetup() {
   state.speed = parseFloat(document.getElementById('cfg-speed').value) || 1;
   state.mapSize = parseInt(document.getElementById('cfg-mapsize').value, 10) || 200;
   state.tsBonus = parseFloat(document.getElementById('cfg-ts-bonus').value) || 0.2;
-  state.targetX = parseInt(document.getElementById('cfg-tx').value, 10) || 0;
-  state.targetY = parseInt(document.getElementById('cfg-ty').value, 10) || 0;
+  state.targetX = clampCoord(document.getElementById('cfg-tx').value);
+  state.targetY = clampCoord(document.getElementById('cfg-ty').value);
   state.arrivalISO = document.getElementById('cfg-arrival').value;
   state.ourAllies = [
     document.getElementById('our-a1').value,
@@ -860,8 +866,10 @@ function saveSetup() {
 }
 
 function syncTargetFromResults() {
-  state.targetX = parseInt(document.getElementById('res-tx').value, 10) || 0;
-  state.targetY = parseInt(document.getElementById('res-ty').value, 10) || 0;
+  state.targetX = clampCoord(document.getElementById('res-tx').value);
+  state.targetY = clampCoord(document.getElementById('res-ty').value);
+  document.getElementById('res-tx').value = state.targetX;
+  document.getElementById('res-ty').value = state.targetY;
   document.getElementById('cfg-tx').value = state.targetX;
   document.getElementById('cfg-ty').value = state.targetY;
   saveLocal();
@@ -903,7 +911,7 @@ function buildUnitOptionsHTML(groups, selectedVal) {
 function renderOverrides() {
   const tbody = document.getElementById('override-tbody');
   if (!state.overrides.length) {
-    tbody.innerHTML = `<tr><td colspan="9" class="ctr" style="padding:10px; color:#666;">No overrides yet. Click <strong>+ Add Row</strong> to override a player or specific village.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="ctr" style="padding:10px; color:#666;">No roster entries yet. Click <strong>+ Add Row</strong> to add a player or specific village.</td></tr>`;
     return;
   }
   const allPlayers = getSelectedOurPlayers();
@@ -930,8 +938,8 @@ function renderOverrides() {
       <tr>
         <td class="cell-input"><select onchange="updateOverridePlayer(${i}, this.value)">${playerOptions}</select></td>
         <td class="cell-input"><select onchange="updateOverrideVillage(${i}, this.value)">${villageOptions}</select></td>
-        <td class="cell-input center"><input type="number" value="${escapeAttr(o.x)}" placeholder="all" onchange="updateOverrideCoords(${i}, 'x', this.value)" /></td>
-        <td class="cell-input center"><input type="number" value="${escapeAttr(o.y)}" placeholder="all" onchange="updateOverrideCoords(${i}, 'y', this.value)" /></td>
+        <td class="cell-input center"><input type="number" min="${-state.mapSize}" max="${state.mapSize}" value="${escapeAttr(o.x)}" placeholder="all" onchange="updateOverrideCoords(${i}, 'x', this.value)" /></td>
+        <td class="cell-input center"><input type="number" min="${-state.mapSize}" max="${state.mapSize}" value="${escapeAttr(o.y)}" placeholder="all" onchange="updateOverrideCoords(${i}, 'y', this.value)" /></td>
         <td class="cell-input center"><input type="number" min="0" max="20" value="${escapeAttr(o.ts)}" placeholder="${state.ourDefaultTS}" onchange="updateOverride(${i}, 'ts', this.value)" /></td>
         <td class="cell-input"><select onchange="updateOverride(${i}, 'inf', this.value)">${buildUnitOptionsHTML(INFANTRY_UNITS, o.inf)}</select></td>
         <td class="cell-input"><select onchange="updateOverride(${i}, 'cav', this.value)">${buildUnitOptionsHTML(CAVALRY_UNITS, o.cav)}</select></td>
@@ -978,7 +986,7 @@ function updateOverrideVillage(idx, key) {
 }
 
 function updateOverrideCoords(idx, axis, val) {
-  state.overrides[idx][axis] = val;
+  state.overrides[idx][axis] = val === '' ? '' : clampCoord(val);
   const xVal = state.overrides[idx].x;
   const yVal = state.overrides[idx].y;
   if (xVal !== '' && yVal !== '') {
@@ -1052,11 +1060,19 @@ function renderResults() {
     ${showCav ? '<th class="th-green">Cavalry<br>travel time</th>' : ''}
   `;
 
-  const hasDefFilter = state.overrides.some(o => (o.player && o.player.trim()) || (o.x !== '' && o.y !== ''));
+  const listedPlayers = new Set(
+    state.overrides
+      .map(o => (o.player || '').trim().toLowerCase())
+      .filter(Boolean)
+  );
   const rows = state.villages
     .filter(v => ourSet.has(v.alliance))
     .filter(v => fAlly === 'ALL' || v.alliance === fAlly)
-    .filter(v => !hasDefFilter || !!findOverride(v))
+    .filter(v => {
+      const pLower = (v.player || '').trim().toLowerCase();
+      if (!listedPlayers.has(pLower)) return true; // not listed -> keep everyone else
+      return !!findOverride(v);                    // listed -> keep only their listed village(s)
+    })
     .map(v => {
       const ov = findOverride(v);
       const def = TRIBE_DEFAULTS[v.tribe] || TRIBE_DEFAULTS.Romans;
@@ -1074,7 +1090,7 @@ function renderResults() {
       const baseCavSec = calcTravelSeconds(dist, cavSpeed, state.ourDefaultTS);
       const savesTime = (showInf && infSec < baseInfSec - 0.5) || (showCav && cavSec < baseCavSec - 0.5);
       const goldUp = ts > state.ourDefaultTS && savesTime;
-      const source = ov ? (ov.note ? `Override (${ov.note})` : 'Override') : 'Not listed - everyone';
+      const source = ov ? (ov.note ? `Roster (${ov.note})` : 'Roster') : 'Not listed - everyone';
       return { ...v, key, isOverride: !!ov, source, infUnit, cavUnit, ts, goldUp, dist, infSec, cavSec };
     })
     .filter(r => {
@@ -1166,6 +1182,11 @@ function renderEnemyAnalysis() {
 function refreshAll() {
   document.getElementById('cfg-speed').value = String(state.speed);
   document.getElementById('cfg-mapsize').value = state.mapSize;
+  const ms = state.mapSize;
+  ['cfg-tx', 'cfg-ty', 'res-tx', 'res-ty'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.min = -ms; el.max = ms; }
+  });
   document.getElementById('cfg-ts-bonus').value = String(state.tsBonus);
   document.getElementById('cfg-tx').value = state.targetX;
   document.getElementById('cfg-ty').value = state.targetY;
