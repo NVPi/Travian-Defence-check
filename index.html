@@ -437,8 +437,11 @@
   <section id="sheet-defenders" class="hidden">
     <div class="section-bar green">
       <span>DEFENDER ROSTER &nbsp;-&nbsp; listed players show only their listed villages; unlisted players keep all villages</span>
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="xl-btn" onclick="addOverrideRow()">+ Add Row</button>
+        <button class="xl-btn xl-btn-navy" onclick="exportRosterJSON()">Export Roster JSON</button>
+        <button class="xl-btn" onclick="document.getElementById('roster-import-input').click()">Import Roster JSON</button>
+        <input type="file" id="roster-import-input" accept=".json,application/json" class="hidden" onchange="importRosterJSON(event)" />
         <button class="xl-btn xl-btn-red" onclick="clearOverrides()">Clear Roster</button>
       </div>
     </div>
@@ -1199,6 +1202,47 @@ function refreshAll() {
   renderResults();
   renderOverrides();
   renderEnemyAnalysis();
+}
+
+function exportRosterJSON() {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    overrides: state.overrides,
+    rowTS: state.rowTS || {}
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `travian-roster-${state.targetX}_${state.targetY}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Exported roster JSON!', 'ok');
+}
+
+function importRosterJSON(evt) {
+  const file = evt.target.files && evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data.overrides)) throw new Error('Missing overrides array');
+      state.overrides = data.overrides;
+      if (data.rowTS && typeof data.rowTS === 'object') state.rowTS = data.rowTS;
+      saveLocal();
+      renderOverrides();
+      renderResults();
+      toast(`Imported ${state.overrides.length} roster entries!`, 'ok');
+    } catch (err) {
+      toast(`Import failed: ${err.message}`, 'err');
+    }
+  };
+  reader.readAsText(file);
+  evt.target.value = '';
 }
 
 window.onload = function () {
