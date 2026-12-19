@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Travian Defence Planner (Spreadsheet Edition)</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: Tahoma, Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .sheet-bar {
+    display: flex;
+    align-items: stretch;
+    background: #e9e9e9;
+    border-bottom: 2px solid #0d2f5e;
+    padding: 4px 6px 0 6px;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .sheet-brand {
+    font-weight: bold;
+    font-size: 12px;
+    color: #0d2f5e;
+    padding: 4px 10px 4px 4px;
+    display: flex;
+    align-items: center;
+    margin-right: 6px;
+  }
+  .sheet-tab {
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 5px 12px;
+    border: 1px solid #b0b0b0;
+    border-bottom: none;
+    background: #f2f2f2;
+    color: #333333;
+    cursor: pointer;
+    margin-bottom: -2px;
+  }
+  .sheet-tab:hover {
+    background: #ffffff;
+  }
+  .sheet-tab.active {
+    background: #0d2f5e;
+    color: #ffffff;
+    border-color: #0d2f5e;
+  }
+  .sheet-tab-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-bottom: 3px;
+  }
+
+  .workbook {
+    padding: 8px;
+    max-width: 100%;
+  }
+
+  .section-bar {
+    background: #0d2f5e;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 5px 8px;
+    letter-spacing: 0.2px;
+    border: 1px solid #0d2f5e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .section-bar.green {
+    background: #1b6633;
+    border-color: #1b6633;
+  }
+  .section-bar.red {
+    background: #b3261e;
+    border-color: #b3261e;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+  table.grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    background: #ffffff;
+    margin-bottom: 12px;
+  }
+  table.grid th,
+  table.grid td {
+    border: 1px solid #c0c0c0;
+    padding: 3px 6px;
+    font-size: 11px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  table.grid thead th.th-green {
+    background: #1b6633;
+    color: #ffffff;
+    font-weight: bold;
+    text-align: center;
+    padding: 5px 6px;
+  }
+  table.grid thead th.th-red {
+    background: #b3261e;
+    color: #ffffff;
+    font-weight: bold;
+    text-align: center;
+    padding: 5px 6px;
+  }
+  table.grid thead th.th-navy {
+    background: #0d2f5e;
+    color: #ffffff;
+    font-weight: bold;
+    text-align: center;
+    padding: 5px 6px;
+  }
+  table.grid thead th.th-left {
+    text-align: left;
+  }
+  table.grid tbody tr:nth-child(even) td {
+    background: #f9f9f9;
+  }
+  table.grid tbody tr:hover td {
+    background: #eef5ff;
+  }
+
+  td.cell-input {
+    background: #fff9e6 !important;
+    padding: 0 !important;
+  }
+  td.cell-input input,
+  td.cell-input select {
+    width: 100%;
+    height: 100%;
+    min-height: 22px;
+    border: none;
+    background: #fff9e6;
+    color: #0000cc;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 5px;
+    outline: none;
+  }
+  td.cell-input input:focus,
+  td.cell-input select:focus {
+    outline: 2px solid #0d6efd;
+    outline-offset: -2px;
+    background: #fffde6;
+  }
+  td.cell-input.center input,
+  td.cell-input.center select {
+    text-align: center;
+    text-align-last: center;
+  }
+
+  .ts-live-input {
+    width: 46px;
+    min-height: 20px;
+    border: 1px solid #808080;
+    background: #fff9e6;
+    color: #0000cc;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-align: center;
+    padding: 1px 2px;
+  }
+  .gold-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 4px;
+    background: #fff3cd;
+    border: 1px solid #b3261e;
+    color: #b3261e;
+    font-weight: bold;
+    font-size: 10px;
+  }
+
+  .v-div {
+    border-left: 2px solid #1b5e9c !important;
+  }
+
+  .cell-label {
+    background: #f4f4f4 !important;
+    color: #111111;
+    font-weight: normal;
+  }
+  .cell-ok {
+    text-align: center;
+    font-weight: bold;
+    color: #000000;
+  }
+  .cell-warn {
+    text-align: center;
+    color: #777777;
+    font-style: italic;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .ctr { text-align: center; }
+  .bold { font-weight: bold; }
+  .blue-txt { color: #0000cc; font-weight: bold; }
+  .red-txt { color: #b3261e; font-weight: bold; }
+  .green-txt { color: #1b6633; font-weight: bold; }
+  .override-row td {
+    background: #f0f9f2 !important;
+  }
+
+  .xl-btn {
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 9px;
+    border: 1px solid #808080;
+    background: #f0f0f0;
+    color: #000000;
+    cursor: pointer;
+  }
+  .xl-btn:hover { background: #e2e2e2; }
+  .xl-btn:active { background: #d4d4d4; }
+  .xl-btn-green {
+    background: #1b6633;
+    border-color: #124723;
+    color: #ffffff;
+  }
+  .xl-btn-green:hover { background: #155228; }
+  .xl-btn-navy {
+    background: #0d2f5e;
+    border-color: #081e3d;
+    color: #ffffff;
+  }
+  .xl-btn-navy:hover { background: #092347; }
+  .xl-btn-red {
+    background: #b3261e;
+    border-color: #7d1a14;
+    color: #ffffff;
+  }
+  .xl-btn-red:hover { background: #941e18; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: #f4f4f4;
+    border: 1px solid #c0c0c0;
+    border-top: none;
+    padding: 5px 8px;
+    margin-bottom: 0;
+  }
+  .toolbar label {
+    font-weight: bold;
+    color: #222222;
+  }
+  .toolbar input,
+  .toolbar select {
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    padding: 2px 5px;
+    border: 1px solid #a0a0a0;
+    background: #fff9e6;
+    color: #0000cc;
+    font-weight: bold;
+  }
+
+  .status-strip {
+    background: #fff9e6;
+    border: 1px solid #c0c0c0;
+    padding: 4px 8px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hidden { display: none !important; }
+  #toast {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    background: #0d2f5e;
+    color: #ffffff;
+    border: 1px solid #000000;
+    padding: 6px 12px;
+    font-weight: bold;
+    font-size: 11px;
+    display: none;
+    z-index: 9999;
+  }
+  #toast.err { background: #b3261e; }
+  #toast.ok { background: #1b6633; }
+</style>
+</head>
+<body>
+
+<div class="sheet-bar">
+  <div class="sheet-brand">TRAVIAN DEFENCE PLANNER</div>
+  <button id="tab-setup" class="sheet-tab active" onclick="showSheet('setup')">Setup &amp; Alliances (1-3)</button>
+  <button id="tab-results" class="sheet-tab" onclick="showSheet('results')">Defence Call Results</button>
+  <button id="tab-defenders" class="sheet-tab" onclick="showSheet('defenders')">Your Defenders Override</button>
+  <button id="tab-enemy" class="sheet-tab" onclick="showSheet('enemy')">Enemy Attack Analysis</button>
+  <button id="tab-help" class="sheet-tab" onclick="showSheet('help')">Share &amp; Help</button>
+  <div class="sheet-tab-right">
+    <button class="xl-btn xl-btn-navy" onclick="copyShareLink()">Copy Share Link</button>
+  </div>
+</div>
+
+<div class="workbook">
+
+  <section id="sheet-setup">
+
+    <div class="section-bar">1 &nbsp;SERVER &amp; MAP.SQL</div>
+    <table class="grid">
+      <tbody>
+        <tr>
+          <td class="cell-label" style="width:260px;">Server speed</td>
+          <td class="cell-input center" style="width:160px;">
+            <select id="cfg-speed" onchange="saveSetup()">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+              <option value="3">3x</option>
+              <option value="5">5x</option>
+              <option value="10">10x</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td class="cell-label">Map size (half-axis, e.g. 200 = 401&times;401)</td>
+          <td class="cell-input center">
+            <input type="number" id="cfg-mapsize" value="200" min="50" max="500" onchange="saveSetup()" />
+          </td>
+        </tr>
+        <tr>
+          <td class="cell-label">Tournament Square formula</td>
+          <td class="cell-input center">
+            <select id="cfg-ts-bonus" onchange="saveSetup()">
+              <option value="0.2">T4.6 / Legends (+20% / lvl &gt; 20f)</option>
+              <option value="0.1">Classic T4 (+10% / lvl &gt; 20f)</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td class="cell-label">Upload <code>map.sql</code> file</td>
+          <td class="cell-input" style="padding:3px 6px !important;">
+            <input type="file" id="sql-file-input" accept=".sql,.txt" onchange="handleSQLFile(event)" />
+          </td>
+        </tr>
+        <tr>
+          <td class="cell-label">Or paste <code>INSERT INTO x_world ...</code></td>
+          <td style="padding:4px 6px;">
+            <textarea id="sql-paste" rows="3" style="width:100%; font-family:Consolas,monospace; font-size:11px; border:1px solid #a0a0a0; background:#fff9e6; color:#0000cc;" placeholder="INSERT INTO `x_world` VALUES (1,-30,53,6,1,'1',10,'Glorfindel',2,'КЛБК',780,NULL,0,0,0,NULL);"></textarea>
+            <div style="margin-top:4px; display:flex; gap:6px;">
+              <button class="xl-btn xl-btn-navy" onclick="parsePastedSQL()">Parse Pasted SQL</button>
+              <button class="xl-btn" onclick="resetToSample()">Reset to Sample Data</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-bar">2 &nbsp;TARGET &amp; LANDING TIME</div>
+    <table class="grid">
+      <tbody>
+        <tr>
+          <td class="cell-label" style="width:260px;">Target X coordinate</td>
+          <td class="cell-input center" style="width:160px;">
+            <input type="number" id="cfg-tx" value="-35" onchange="saveSetup()" />
+          </td>
+        </tr>
+        <tr>
+          <td class="cell-label">Target Y coordinate</td>
+          <td class="cell-input center">
+            <input type="number" id="cfg-ty" value="38" onchange="saveSetup()" />
+          </td>
+        </tr>
+        <tr>
+          <td class="cell-label">Landing Date &amp; Time (local / server)</td>
+          <td class="cell-input center">
+            <input type="datetime-local" id="cfg-arrival" step="1" onchange="saveSetup()" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-bar">3 &nbsp;YOUR ALLIANCES &nbsp;(set once - pick from the drop-down)</div>
+    <table class="grid">
+      <thead>
+        <tr>
+          <th class="cell-label" style="width:280px; background:#e9e9e9;"></th>
+          <th class="th-green" style="width:210px;">OUR ALLIANCE</th>
+          <th class="th-red" style="width:210px;">ENEMY ALLIANCE</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-label">Alliance 1</td>
+          <td class="cell-input center"><select id="our-a1" onchange="saveSetup()"></select></td>
+          <td class="cell-input center"><select id="en-a1" onchange="saveSetup()"></select></td>
+        </tr>
+        <tr>
+          <td class="cell-label">Alliance 2 &nbsp;(optional, e.g. confederation)</td>
+          <td class="cell-input center"><select id="our-a2" onchange="saveSetup()"></select></td>
+          <td class="cell-input center"><select id="en-a2" onchange="saveSetup()"></select></td>
+        </tr>
+        <tr>
+          <td class="cell-label">Alliance 3 &nbsp;(optional)</td>
+          <td class="cell-input center"><select id="our-a3" onchange="saveSetup()"></select></td>
+          <td class="cell-input center"><select id="en-a3" onchange="saveSetup()"></select></td>
+        </tr>
+        <tr>
+          <td class="cell-label">Check</td>
+          <td id="check-our" class="cell-ok">OK</td>
+          <td id="check-en" class="cell-ok">OK</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Villages found</td>
+          <td id="cnt-our-v" class="ctr bold">0</td>
+          <td id="cnt-en-v" class="ctr bold">0</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Players found</td>
+          <td id="cnt-our-p" class="ctr bold">0</td>
+          <td id="cnt-en-p" class="ctr bold">0</td>
+        </tr>
+        <tr>
+          <td class="cell-label">Default Tournament Square level</td>
+          <td class="cell-input center"><input type="number" id="cfg-our-ts" value="1" min="0" max="20" onchange="saveSetup()" /></td>
+          <td class="cell-input center"><input type="number" id="cfg-en-ts" value="1" min="0" max="20" onchange="saveSetup()" /></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sheet-results" class="hidden">
+    <div class="status-strip">
+      <div id="results-summary-text">
+        Target: <strong>(0|0)</strong> | Server: <strong>1x</strong> | Map: <strong>401x401</strong> | Our Alliances: <strong>KL, КЛБК</strong>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <span id="data-source-badge" style="color:#b3261e; font-weight:bold;">Sample Data Loaded</span>
+        <button class="xl-btn xl-btn-green" onclick="showSheet('setup')">Go to Setup &amp; Alliances</button>
+      </div>
+    </div>
+
+    <div class="section-bar">
+      <span>4 &nbsp;DEFENCE CALL RESULTS &mdash; SORTED BY TRAVEL TIME</span>
+      <div style="display:flex; gap:6px;">
+        <button class="xl-btn" onclick="copyResultsTSV()">Copy Table (Excel/Sheets)</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <label>Target X:</label>
+      <input type="number" id="res-tx" style="width:55px;" onchange="syncTargetFromResults()" />
+      <label>Y:</label>
+      <input type="number" id="res-ty" style="width:55px;" onchange="syncTargetFromResults()" />
+      <label style="margin-left:6px;">Alliance:</label>
+      <select id="filter-ally" onchange="renderResults()">
+        <option value="ALL">All Selected (1-3)</option>
+      </select>
+      <label>Troop view:</label>
+      <select id="filter-troop-view" onchange="renderResults()">
+        <option value="both">Show Both</option>
+        <option value="inf">Infantry Only</option>
+        <option value="cav">Cavalry Only</option>
+      </select>
+      <label>Sort by:</label>
+      <select id="filter-sort" onchange="renderResults()">
+        <option value="inf">Infantry travel time</option>
+        <option value="cav">Cavalry travel time</option>
+        <option value="dist">Distance</option>
+      </select>
+      <label>Search:</label>
+      <input type="text" id="filter-search" placeholder="player, village, coords..." style="width:160px;" oninput="renderResults()" />
+    </div>
+
+    <div class="table-scroll">
+      <table class="grid" id="results-table">
+        <thead>
+          <tr id="results-thead-row"></tr>
+        </thead>
+        <tbody id="results-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sheet-defenders" class="hidden">
+    <div class="section-bar green">
+      <span>YOUR DEFENDERS &nbsp;-&nbsp; type or pick from dropdowns to override tribe defaults</span>
+      <div style="display:flex; gap:6px;">
+        <button class="xl-btn" onclick="addOverrideRow()">+ Add Row</button>
+        <button class="xl-btn xl-btn-red" onclick="clearOverrides()">Clear Overrides</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th class="th-green" style="width:170px;">Player<br>(optional)</th>
+            <th class="th-green" style="width:62px;">X</th>
+            <th class="th-green" style="width:62px;">Y</th>
+            <th class="th-green" style="width:65px;">TS<br>level</th>
+            <th class="th-green" style="width:210px;">Infantry unit<br>(empty = tribe default)</th>
+            <th class="th-green" style="width:210px;">Cavalry unit<br>(empty = tribe default)</th>
+            <th class="th-green">Note<br>(anything you like)</th>
+            <th class="th-green" style="width:36px;">Del</th>
+          </tr>
+        </thead>
+        <tbody id="override-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sheet-enemy" class="hidden">
+    <div class="section-bar red">
+      <span>ENEMY ATTACK ANALYSIS &nbsp;-&nbsp; Selected Enemy Alliances (1-3)</span>
+      <span id="enemy-target-info">Target: (-35|38)</span>
+    </div>
+    <div class="table-scroll">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th class="th-red">#</th>
+            <th class="th-red">Alliance</th>
+            <th class="th-red">Player</th>
+            <th class="th-red">Village</th>
+            <th class="th-red">X</th>
+            <th class="th-red">Y</th>
+            <th class="th-red">Tribe</th>
+            <th class="th-red v-div">Distance</th>
+            <th class="th-red">Catapult (3)</th>
+            <th class="th-red">Ram (4)</th>
+            <th class="th-red">Fast Inf (7)</th>
+            <th class="th-red">Cavalry</th>
+          </tr>
+        </thead>
+        <tbody id="enemy-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sheet-help" class="hidden">
+    <div class="section-bar">SHARE &amp; HOSTING GUIDE</div>
+    <table class="grid">
+      <tbody>
+        <tr>
+          <td class="cell-label bold" style="width:200px;">Share Current Setup</td>
+          <td style="padding:6px 8px;">
+            <button class="xl-btn xl-btn-navy" onclick="copyShareLink()">Copy Shareable Link (#data=...)</button>
+          </td>
+        </tr>
+        <tr>
+          <td class="cell-label bold">1. Run Locally</td>
+          <td style="padding:6px 8px;"><code>index.html</code></td>
+        </tr>
+        <tr>
+          <td class="cell-label bold">2. Free Hosting (GitHub Pages)</td>
+          <td style="padding:6px 8px;"><strong>Settings &rarr; Pages</strong></td>
+        </tr>
+        <tr>
+          <td class="cell-label bold">3. Free Hosting (Netlify Drop)</td>
+          <td style="padding:6px 8px;"><code>app.netlify.com/drop</code></td>
+        </tr>
+        <tr>
+          <td class="cell-label bold">Classic Tribe Default Units</td>
+          <td style="padding:6px 8px;">
+            <strong>Romans:</strong> Praetorian (5) / Equites Imperatoris (14) &nbsp;|&nbsp;
+            <strong>Teutons:</strong> Spearman (7) / Paladin (10) &nbsp;|&nbsp;
+            <strong>Gauls:</strong> Phalanx (7) / Druidrider (16) &nbsp;|&nbsp;
+            <strong>Egyptians:</strong> Ash Warden (6) / Resheph Chariot (10) &nbsp;|&nbsp;
+            <strong>Huns:</strong> Mercenary (6) / Marksman (19) &nbsp;|&nbsp;
+            <strong>Spartans:</strong> Hoplite (6) / Elpida Rider (16)
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+<datalist id="players-datalist"></datalist>
+
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'tdp_excel_v3_clean';
+
+const TRIBE_IDS = {
+  1: 'Romans', 2: 'Teutons', 3: 'Gauls', 5: 'Natars',
+  6: 'Egyptians', 7: 'Huns', 8: 'Spartans'
+};
+
+const TRIBE_DEFAULTS = {
+  Romans:    { inf: 'Praetorian', infSpeed: 5, cav: 'Equites Imperatoris', cavSpeed: 14 },
+  Teutons:   { inf: 'Spearman',   infSpeed: 7, cav: 'Paladin',             cavSpeed: 10 },
+  Gauls:     { inf: 'Phalanx',    infSpeed: 7, cav: 'Druidrider',          cavSpeed: 16 },
+  Egyptians: { inf: 'Ash Warden', infSpeed: 6, cav: 'Resheph Chariot',     cavSpeed: 10 },
+  Huns:      { inf: 'Mercenary',  infSpeed: 6, cav: 'Marksman',            cavSpeed: 19 },
+  Spartans:  { inf: 'Hoplite',    infSpeed: 6, cav: 'Elpida Rider',        cavSpeed: 16 },
+  Natars:    { inf: 'Pikeman',    infSpeed: 6, cav: 'War Elephant',        cavSpeed: 5  }
+};
+
+const INFANTRY_UNITS = [
+  { group: 'Romans',    units: [{ name: 'Legionnaire', s: 6 }, { name: 'Praetorian', s: 5 }, { name: 'Imperian', s: 7 }] },
+  { group: 'Teutons',   units: [{ name: 'Clubswinger', s: 7 }, { name: 'Spearman', s: 7 }, { name: 'Axeman', s: 6 }, { name: 'Scout', s: 9 }] },
+  { group: 'Gauls',     units: [{ name: 'Phalanx', s: 7 }, { name: 'Swordsman', s: 6 }] },
+  { group: 'Egyptians', units: [{ name: 'Slave Militia', s: 7 }, { name: 'Ash Warden', s: 6 }, { name: 'Khopesh Warrior', s: 7 }] },
+  { group: 'Huns',      units: [{ name: 'Mercenary', s: 6 }, { name: 'Bowman', s: 6 }] },
+  { group: 'Spartans',  units: [{ name: 'Hoplite', s: 6 }, { name: 'Sentinel', s: 9 }, { name: 'Shieldsman', s: 8 }] }
+];
+
+const CAVALRY_UNITS = [
+  { group: 'Romans',    units: [{ name: 'Equites Legati', s: 16 }, { name: 'Equites Imperatoris', s: 14 }, { name: 'Equites Caesaris', s: 10 }] },
+  { group: 'Teutons',   units: [{ name: 'Paladin', s: 10 }, { name: 'Teutonic Knight', s: 9 }] },
+  { group: 'Gauls',     units: [{ name: 'Pathfinder', s: 17 }, { name: 'Theutates Thunder', s: 19 }, { name: 'Druidrider', s: 16 }, { name: 'Haeduan', s: 13 }] },
+  { group: 'Egyptians', units: [{ name: 'Sopdu Explorer', s: 16 }, { name: 'Anhur Guard', s: 15 }, { name: 'Resheph Chariot', s: 10 }] },
+  { group: 'Huns',      units: [{ name: 'Spotter', s: 19 }, { name: 'Steppe Rider', s: 16 }, { name: 'Marksman', s: 15 }, { name: 'Marauder', s: 14 }] },
+  { group: 'Spartans',  units: [{ name: 'Twinsteel Therion', s: 15 }, { name: 'Elpida Rider', s: 16 }, { name: 'Corinthian Crusher', s: 9 }] }
+];
+
+const UNIT_SPEED_MAP = {};
+INFANTRY_UNITS.concat(CAVALRY_UNITS).forEach(g => g.units.forEach(u => { UNIT_SPEED_MAP[u.name] = u.s; }));
+
+const SAMPLE_VILLAGES = [
+  { id: 1,  x: -30, y: 53,  tribe: 'Egyptians', name: '1',                 pid: 101, player: 'Glorfindel',    aid: 1, alliance: 'КЛБК', pop: 740 },
+  { id: 2,  x: -25, y: 53,  tribe: 'Huns',      name: 'Кровавое копыто',   pid: 102, player: 'Olivia',        aid: 1, alliance: 'КЛБК', pop: 680 },
+  { id: 3,  x: -24, y: 10,  tribe: 'Gauls',     name: 'Giedi Prime',       pid: 103, player: 'prophétie',     aid: 2, alliance: 'KL',   pop: 890 },
+  { id: 4,  x: -22, y: 7,   tribe: 'Gauls',     name: 'Kaita',             pid: 103, player: 'prophétie',     aid: 2, alliance: 'KL',   pop: 650 },
+  { id: 5,  x: -43, y: 13,  tribe: 'Huns',      name: 'RedBull',           pid: 104, player: 'RedBull',       aid: 1, alliance: 'КЛБК', pop: 710 },
+  { id: 6,  x: -48, y: -1,  tribe: 'Teutons',   name: '3.Malmö',           pid: 105, player: 'Falk',          aid: 2, alliance: 'KL',   pop: 620 },
+  { id: 7,  x: -48, y: -2,  tribe: 'Teutons',   name: '2.Stockholm',       pid: 105, player: 'Falk',          aid: 2, alliance: 'KL',   pop: 830 },
+  { id: 8,  x: -71, y: 6,   tribe: 'Gauls',     name: 'Новая деревня',     pid: 106, player: 'NobelChief',    aid: 1, alliance: 'КЛБК', pop: 540 },
+  { id: 9,  x: -63, y: -1,  tribe: 'Gauls',     name: "TarkinSmog's village", pid: 107, player: 'TarkinSmog', aid: 2, alliance: 'KL',   pop: 610 },
+  { id: 10, x: -54, y: -5,  tribe: 'Gauls',     name: '[1]',               pid: 108, player: 'ShadowGeneral', aid: 1, alliance: 'КЛБК', pop: 760 },
+  { id: 11, x: -31, y: -8,  tribe: 'Teutons',   name: '1.Linköping',       pid: 105, player: 'Falk',          aid: 2, alliance: 'KL',   pop: 700 },
+  { id: 12, x: -45, y: -9,  tribe: 'Teutons',   name: "Papagaj's village", pid: 109, player: 'Papagaj',       aid: 2, alliance: 'KL',   pop: 590 },
+  { id: 13, x: -78, y: 23,  tribe: 'Egyptians', name: '001 - SD',          pid: 110, player: 'Unreal',        aid: 2, alliance: 'KL',   pop: 680 },
+  { id: 14, x: -64, y: 21,  tribe: 'Romans',    name: 'Freedom',           pid: 111, player: 'Arthurus',      aid: 1, alliance: 'КЛБК', pop: 810 },
+  { id: 21, x: -12, y: 40,  tribe: 'Teutons',   name: 'VIP Capital',       pid: 201, player: 'Grim',          aid: 3, alliance: 'VIP',  pop: 920 },
+  { id: 22, x: -52, y: 45,  tribe: 'Romans',    name: 'Red Legion',        pid: 202, player: 'Caesar',        aid: 3, alliance: 'VIP',  pop: 870 },
+  { id: 23, x: -18, y: 22,  tribe: 'Huns',      name: 'World Hammer',      pid: 203, player: 'Attila',        aid: 4, alliance: 'WORLD',pop: 780 },
+  { id: 24, x: -60, y: 60,  tribe: 'Spartans',  name: 'SOV Citadel',       pid: 204, player: 'Leonidas',      aid: 5, alliance: 'SOV™', pop: 800 },
+  { id: 25, x: 10,  y: 15,  tribe: 'Gauls',     name: 'NP Outpost',        pid: 205, player: 'Asterix',       aid: 6, alliance: 'NP',   pop: 630 }
+];
+
+function defaultArrivalISO() {
+  const d = new Date(Date.now() + 4 * 3600000);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
+}
+
+let state = {
+  speed: 1,
+  mapSize: 200,
+  tsBonus: 0.2,
+  targetX: -35,
+  targetY: 38,
+  arrivalISO: defaultArrivalISO(),
+  ourAllies: ['KL', 'КЛБК', ''],
+  enAllies: ['VIP', 'WORLD', ''],
+  ourDefaultTS: 1,
+  enDefaultTS: 1,
+  isSample: true,
+  villages: JSON.parse(JSON.stringify(SAMPLE_VILLAGES)),
+  overrides: [
+    { player: 'Glorfindel', x: '', y: '', ts: '', inf: 'Ash Warden', cav: 'Resheph Chariot', note: 'Double def' }
+  ],
+  rowTS: {}
+};
+
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = type;
+  el.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+function calcDistance(x1, y1, x2, y2, mapSize) {
+  const wrap = 2 * mapSize + 1;
+  let dx = Math.abs(x1 - x2);
+  if (dx > wrap - dx) dx = wrap - dx;
+  let dy = Math.abs(y1 - y2);
+  if (dy > wrap - dy) dy = wrap - dy;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+function calcTravelSeconds(dist, baseSpeed, tsLevel) {
+  const spd = baseSpeed * state.speed;
+  const first = Math.min(dist, 20) / spd;
+  const rem = Math.max(dist - 20, 0);
+  const second = rem > 0 ? rem / (spd * (1 + state.tsBonus * Math.max(0, tsLevel || 0))) : 0;
+  return (first + second) * 3600;
+}
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '--:--:--';
+  const s = Math.round(sec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function fmtClock(ms) {
+  if (isNaN(ms)) return '--:--:--';
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+}
+
+function copyText(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  toast(msg, 'ok');
+}
+
+function showSheet(name) {
+  ['setup', 'results', 'defenders', 'enemy', 'help'].forEach(k => {
+    document.getElementById('sheet-' + k).classList.toggle('hidden', k !== name);
+    document.getElementById('tab-' + k).classList.toggle('active', k === name);
+  });
+  if (name === 'results') renderResults();
+  if (name === 'defenders') renderOverrides();
+  if (name === 'enemy') renderEnemyAnalysis();
+}
+
+function saveLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function loadLocal() {
+  if (window.location.hash && window.location.hash.startsWith('#data=')) {
+    try {
+      const b64 = decodeURIComponent(window.location.hash.slice(6));
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if (parsed && parsed.targetX !== undefined) {
+        state = { ...state, ...parsed, villages: parsed.villages || state.villages, rowTS: parsed.rowTS || {} };
+        toast('Loaded shared defence setup from link!', 'ok');
+        return;
+      }
+    } catch (e) {
+      toast('Could not decode share link.', 'err');
+    }
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.villages) state = { ...state, ...parsed, rowTS: parsed.rowTS || {} };
+    }
+  } catch (e) {}
+}
+
+function copyShareLink() {
+  const payload = {
+    speed: state.speed,
+    mapSize: state.mapSize,
+    tsBonus: state.tsBonus,
+    targetX: state.targetX,
+    targetY: state.targetY,
+    arrivalISO: state.arrivalISO,
+    ourAllies: state.ourAllies,
+    enAllies: state.enAllies,
+    ourDefaultTS: state.ourDefaultTS,
+    enDefaultTS: state.enDefaultTS,
+    overrides: state.overrides,
+    rowTS: state.rowTS
+  };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const url = `${window.location.origin}${window.location.pathname}#data=${encodeURIComponent(b64)}`;
+  copyText(url, 'Share link copied! Send it to your alliance.');
+}
+
+function parseMapSQL(text) {
+  const regex = /INSERT\s+INTO\s+`?x_world`?\s+VALUES\s*\(\s*(\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(\d+)\s*,\s*\d+\s*,\s*'((?:\\'|[^'])*)'\s*,\s*(\d+)\s*,\s*'((?:\\'|[^'])*)'\s*,\s*(\d+)\s*,\s*'((?:\\'|[^'])*)'\s*,\s*(\d+)/gi;
+  const rows = [];
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    rows.push({
+      id: parseInt(m[1], 10),
+      x: parseInt(m[2], 10),
+      y: parseInt(m[3], 10),
+      tribe: TRIBE_IDS[parseInt(m[4], 10)] || 'Romans',
+      name: m[5].replace(/\\'/g, "'"),
+      pid: parseInt(m[6], 10),
+      player: m[7].replace(/\\'/g, "'"),
+      aid: parseInt(m[8], 10),
+      alliance: m[9].replace(/\\'/g, "'"),
+      pop: parseInt(m[10], 10)
+    });
+  }
+  return rows;
+}
+
+function handleSQLFile(evt) {
+  const f = evt.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const parsed = parseMapSQL(e.target.result);
+    if (!parsed.length) { toast('No valid x_world SQL rows found.', 'err'); return; }
+    state.villages = parsed;
+    state.isSample = false;
+    state.rowTS = {};
+    saveLocal();
+    refreshAll();
+    toast(`Loaded ${parsed.length.toLocaleString()} villages from ${f.name}!`, 'ok');
+  };
+  r.readAsText(f);
+  evt.target.value = '';
+}
+
+function parsePastedSQL() {
+  const txt = document.getElementById('sql-paste').value;
+  const parsed = parseMapSQL(txt);
+  if (!parsed.length) { toast('No valid x_world SQL rows found.', 'err'); return; }
+  state.villages = parsed;
+  state.isSample = false;
+  state.rowTS = {};
+  saveLocal();
+  refreshAll();
+  toast(`Parsed ${parsed.length.toLocaleString()} villages!`, 'ok');
+}
+
+function resetToSample() {
+  state.villages = JSON.parse(JSON.stringify(SAMPLE_VILLAGES));
+  state.ourAllies = ['KL', 'КЛБК', ''];
+  state.enAllies = ['VIP', 'WORLD', ''];
+  state.ourDefaultTS = 1;
+  state.enDefaultTS = 1;
+  state.isSample = true;
+  state.targetX = -35;
+  state.targetY = 38;
+  state.rowTS = {};
+  saveLocal();
+  refreshAll();
+  toast('Reset to preloaded sample data.', 'ok');
+}
+
+function getAllUniqueAlliances() {
+  const set = new Set();
+  state.villages.forEach(v => { if (v.alliance && v.alliance.trim()) set.add(v.alliance.trim()); });
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
+function populateAllianceDropdowns() {
+  const tags = getAllUniqueAlliances();
+  const ids = [
+    ['our-a1', state.ourAllies[0]], ['our-a2', state.ourAllies[1]], ['our-a3', state.ourAllies[2]],
+    ['en-a1',  state.enAllies[0]],  ['en-a2',  state.enAllies[1]],  ['en-a3',  state.enAllies[2]]
+  ];
+  ids.forEach(([id, val]) => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = `<option value=""></option>` + tags.map(t => `<option value="${t}" ${t === val ? 'selected' : ''}>${t}</option>`).join('');
+  });
+
+  const activeOur = state.ourAllies.filter(Boolean);
+  const fAlly = document.getElementById('filter-ally');
+  const prev = fAlly.value;
+  fAlly.innerHTML = `<option value="ALL">All Selected (${activeOur.join(', ') || 'None'})</option>` +
+    activeOur.map(a => `<option value="${a}" ${a === prev ? 'selected' : ''}>${a}</option>`).join('');
+
+  const players = new Set();
+  state.villages.filter(v => activeOur.includes(v.alliance)).forEach(v => players.add(v.player));
+  const dl = document.getElementById('players-datalist');
+  dl.innerHTML = Array.from(players).sort().map(p => `<option value="${p}"></option>`).join('');
+}
+
+function saveSetup() {
+  state.speed = parseFloat(document.getElementById('cfg-speed').value) || 1;
+  state.mapSize = parseInt(document.getElementById('cfg-mapsize').value, 10) || 200;
+  state.tsBonus = parseFloat(document.getElementById('cfg-ts-bonus').value) || 0.2;
+  state.targetX = parseInt(document.getElementById('cfg-tx').value, 10) || 0;
+  state.targetY = parseInt(document.getElementById('cfg-ty').value, 10) || 0;
+  state.arrivalISO = document.getElementById('cfg-arrival').value;
+  state.ourAllies = [
+    document.getElementById('our-a1').value,
+    document.getElementById('our-a2').value,
+    document.getElementById('our-a3').value
+  ];
+  state.enAllies = [
+    document.getElementById('en-a1').value,
+    document.getElementById('en-a2').value,
+    document.getElementById('en-a3').value
+  ];
+  state.ourDefaultTS = Math.max(0, Math.min(20, parseInt(document.getElementById('cfg-our-ts').value, 10) || 0));
+  state.enDefaultTS = Math.max(0, Math.min(20, parseInt(document.getElementById('cfg-en-ts').value, 10) || 0));
+  saveLocal();
+  refreshAll();
+}
+
+function syncTargetFromResults() {
+  state.targetX = parseInt(document.getElementById('res-tx').value, 10) || 0;
+  state.targetY = parseInt(document.getElementById('res-ty').value, 10) || 0;
+  document.getElementById('cfg-tx').value = state.targetX;
+  document.getElementById('cfg-ty').value = state.targetY;
+  saveLocal();
+  renderResults();
+  renderEnemyAnalysis();
+}
+
+function updateAllianceCounts() {
+  const ourSet = new Set(state.ourAllies.filter(Boolean));
+  const enSet = new Set(state.enAllies.filter(Boolean));
+  const ourV = state.villages.filter(v => ourSet.has(v.alliance));
+  const enV = state.villages.filter(v => enSet.has(v.alliance));
+  const ourP = new Set(ourV.map(v => v.player));
+  const enP = new Set(enV.map(v => v.player));
+
+  document.getElementById('check-our').textContent = ourSet.size ? 'OK' : '- pick alliance tag';
+  document.getElementById('check-our').className = ourSet.size ? 'cell-ok' : 'cell-warn';
+  document.getElementById('check-en').textContent = enSet.size ? 'OK' : '- pick alliance tag';
+  document.getElementById('check-en').className = enSet.size ? 'cell-ok' : 'cell-warn';
+
+  document.getElementById('cnt-our-v').textContent = ourV.length;
+  document.getElementById('cnt-our-p').textContent = ourP.size;
+  document.getElementById('cnt-en-v').textContent = enV.length;
+  document.getElementById('cnt-en-p').textContent = enP.size;
+}
+
+function buildUnitOptionsHTML(groups, selectedVal) {
+  let html = `<option value="">(tribe default)</option>`;
+  groups.forEach(g => {
+    html += `<optgroup label="${g.group}">`;
+    g.units.forEach(u => {
+      html += `<option value="${u.name}" ${u.name === selectedVal ? 'selected' : ''}>${u.name} (${u.s})</option>`;
+    });
+    html += `</optgroup>`;
+  });
+  return html;
+}
+
+function renderOverrides() {
+  const tbody = document.getElementById('override-tbody');
+  if (!state.overrides.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="ctr" style="padding:10px; color:#666;">No overrides yet. Click <strong>+ Add Row</strong> to override a player or specific village.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.overrides.map((o, i) => `
+    <tr>
+      <td class="cell-input"><input list="players-datalist" value="${o.player || ''}" placeholder="Pick player..." onchange="updateOverride(${i}, 'player', this.value)" /></td>
+      <td class="cell-input center"><input type="number" value="${o.x}" placeholder="all" onchange="updateOverride(${i}, 'x', this.value)" /></td>
+      <td class="cell-input center"><input type="number" value="${o.y}" placeholder="all" onchange="updateOverride(${i}, 'y', this.value)" /></td>
+      <td class="cell-input center"><input type="number" min="0" max="20" value="${o.ts}" placeholder="${state.ourDefaultTS}" onchange="updateOverride(${i}, 'ts', this.value)" /></td>
+      <td class="cell-input"><select onchange="updateOverride(${i}, 'inf', this.value)">${buildUnitOptionsHTML(INFANTRY_UNITS, o.inf)}</select></td>
+      <td class="cell-input"><select onchange="updateOverride(${i}, 'cav', this.value)">${buildUnitOptionsHTML(CAVALRY_UNITS, o.cav)}</select></td>
+      <td class="cell-input"><input type="text" value="${o.note || ''}" placeholder="e.g. off village / night def" onchange="updateOverride(${i}, 'note', this.value)" /></td>
+      <td class="ctr"><button class="xl-btn xl-btn-red" style="padding:1px 6px;" onclick="deleteOverride(${i})">X</button></td>
+    </tr>
+  `).join('');
+}
+
+function addOverrideRow() {
+  state.overrides.push({ player: '', x: '', y: '', ts: '', inf: '', cav: '', note: '' });
+  saveLocal();
+  renderOverrides();
+}
+
+function updateOverride(idx, field, val) {
+  state.overrides[idx][field] = val;
+  saveLocal();
+  renderResults();
+}
+
+function deleteOverride(idx) {
+  state.overrides.splice(idx, 1);
+  saveLocal();
+  renderOverrides();
+  renderResults();
+}
+
+function clearOverrides() {
+  state.overrides = [];
+  saveLocal();
+  renderOverrides();
+  renderResults();
+}
+
+function findOverride(v) {
+  const exact = state.overrides.find(o => o.x !== '' && o.y !== '' && parseInt(o.x, 10) === v.x && parseInt(o.y, 10) === v.y);
+  if (exact) return exact;
+  return state.overrides.find(o => o.player && o.player.toLowerCase() === v.player.toLowerCase() && (o.x === '' || o.y === ''));
+}
+
+function updateRowTS(key, val) {
+  const num = Math.max(0, Math.min(20, parseInt(val, 10) || 0));
+  if (!state.rowTS) state.rowTS = {};
+  state.rowTS[key] = num;
+  saveLocal();
+  renderResults();
+}
+
+function renderResults() {
+  const ourSet = new Set(state.ourAllies.filter(Boolean));
+  const fAlly = document.getElementById('filter-ally').value;
+  const fView = document.getElementById('filter-troop-view').value;
+  const fSort = document.getElementById('filter-sort').value;
+  const fSearch = document.getElementById('filter-search').value.trim().toLowerCase();
+
+  document.getElementById('res-tx').value = state.targetX;
+  document.getElementById('res-ty').value = state.targetY;
+  document.getElementById('results-summary-text').innerHTML =
+    `Target: <strong>(${state.targetX}|${state.targetY})</strong> | Server: <strong>${state.speed}x</strong> | Map: <strong>${2*state.mapSize+1}&times;${2*state.mapSize+1}</strong> | Our Alliances: <strong>${Array.from(ourSet).join(', ') || 'None'}</strong>`;
+  document.getElementById('data-source-badge').textContent = state.isSample ? 'Sample Data Loaded' : `${state.villages.length.toLocaleString()} map.sql villages`;
+
+  const showInf = fView === 'both' || fView === 'inf';
+  const showCav = fView === 'both' || fView === 'cav';
+  document.getElementById('results-thead-row').innerHTML = `
+    <th class="th-green">#</th>
+    <th class="th-green th-left">Alliance</th>
+    <th class="th-green th-left">Player</th>
+    <th class="th-green th-left">Village</th>
+    <th class="th-green v-div">X</th>
+    <th class="th-green">Y</th>
+    <th class="th-green">Tribe</th>
+    <th class="th-green th-left">Source</th>
+    ${showInf ? '<th class="th-green th-left">Infantry unit</th>' : ''}
+    ${showCav ? '<th class="th-green th-left">Cavalry unit</th>' : ''}
+    <th class="th-green">TS</th>
+    <th class="th-green">Distance</th>
+    ${showInf ? '<th class="th-green">Infantry<br>travel time</th>' : ''}
+    ${showCav ? '<th class="th-green">Cavalry<br>travel time</th>' : ''}
+  `;
+
+  const rows = state.villages
+    .filter(v => ourSet.has(v.alliance))
+    .filter(v => fAlly === 'ALL' || v.alliance === fAlly)
+    .map(v => {
+      const ov = findOverride(v);
+      const def = TRIBE_DEFAULTS[v.tribe] || TRIBE_DEFAULTS.Romans;
+      const infUnit = (ov && ov.inf) ? ov.inf : def.inf;
+      const cavUnit = (ov && ov.cav) ? ov.cav : def.cav;
+      const baseTS = (ov && ov.ts !== '') ? parseInt(ov.ts, 10) : state.ourDefaultTS;
+      const key = `${v.x}|${v.y}`;
+      const ts = (state.rowTS && state.rowTS[key] !== undefined) ? state.rowTS[key] : baseTS;
+      const dist = calcDistance(v.x, v.y, state.targetX, state.targetY, state.mapSize);
+      const infSpeed = UNIT_SPEED_MAP[infUnit] || def.infSpeed;
+      const cavSpeed = UNIT_SPEED_MAP[cavUnit] || def.cavSpeed;
+      const infSec = calcTravelSeconds(dist, infSpeed, ts);
+      const cavSec = calcTravelSeconds(dist, cavSpeed, ts);
+      const baseInfSec = calcTravelSeconds(dist, infSpeed, state.ourDefaultTS);
+      const baseCavSec = calcTravelSeconds(dist, cavSpeed, state.ourDefaultTS);
+      const savesTime = (showInf && infSec < baseInfSec - 0.5) || (showCav && cavSec < baseCavSec - 0.5);
+      const goldUp = ts > state.ourDefaultTS && savesTime;
+      const source = ov ? (ov.note ? `Override (${ov.note})` : 'Override') : 'Not listed - everyone';
+      return { ...v, key, isOverride: !!ov, source, infUnit, cavUnit, ts, goldUp, dist, infSec, cavSec };
+    })
+    .filter(r => {
+      if (!fSearch) return true;
+      return `${r.alliance} ${r.player} ${r.name} ${r.x}|${r.y} ${r.tribe} ${r.infUnit} ${r.cavUnit}`.toLowerCase().includes(fSearch);
+    });
+
+  rows.sort((a, b) => fSort === 'dist' ? a.dist - b.dist : fSort === 'cav' ? a.cavSec - b.cavSec : a.infSec - b.infSec);
+
+  const tbody = document.getElementById('results-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="14" class="ctr" style="padding:14px;">No villages found. Pick at least 1 alliance in <strong>Setup &amp; Alliances (1-3)</strong>.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r, i) => `
+    <tr class="${r.isOverride ? 'override-row' : ''}">
+      <td class="ctr">${i + 1}</td>
+      <td>${r.alliance}</td>
+      <td class="bold">${r.player}</td>
+      <td>${r.name}</td>
+      <td class="ctr v-div">${r.x}</td>
+      <td class="ctr">${r.y}</td>
+      <td>${r.tribe}</td>
+      <td class="${r.isOverride ? 'green-txt' : ''}">${r.source}</td>
+      ${showInf ? `<td>${r.infUnit}</td>` : ''}
+      ${showCav ? `<td>${r.cavUnit}</td>` : ''}
+      <td class="ctr"><input class="ts-live-input" type="number" min="0" max="20" value="${r.ts}" onchange="updateRowTS('${r.key}', this.value)" /></td>
+      <td class="num">${r.dist.toFixed(1)}</td>
+      ${showInf ? `<td class="num bold">${fmtTime(r.infSec)}${r.goldUp ? `<span class="gold-badge">Gold up to TS ${r.ts}</span>` : ''}</td>` : ''}
+      ${showCav ? `<td class="num">${fmtTime(r.cavSec)}${!showInf && r.goldUp ? `<span class="gold-badge">Gold up to TS ${r.ts}</span>` : ''}</td>` : ''}
+    </tr>
+  `).join('');
+}
+
+function copyResultsTSV() {
+  const trs = Array.from(document.querySelectorAll('#results-table tr'));
+  const tsv = trs.map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => {
+    const inp = td.querySelector('input');
+    return inp ? inp.value : td.textContent.replace(/\s+/g, ' ').trim();
+  }).join('\t')).join('\n');
+  copyText(tsv, 'Copied table to clipboard (paste straight into Excel/Sheets)!');
+}
+
+function renderEnemyAnalysis() {
+  const enSet = new Set(state.enAllies.filter(Boolean));
+  const arrMs = new Date(state.arrivalISO).getTime();
+  document.getElementById('enemy-target-info').textContent = `Target: (${state.targetX}|${state.targetY}) | Enemy TS default: ${state.enDefaultTS}`;
+
+  const enemies = state.villages
+    .filter(v => enSet.has(v.alliance))
+    .map(v => {
+      const dist = calcDistance(v.x, v.y, state.targetX, state.targetY, state.mapSize);
+      const cavSpd = (TRIBE_DEFAULTS[v.tribe] && TRIBE_DEFAULTS[v.tribe].cavSpeed) || 14;
+      return {
+        ...v,
+        dist,
+        cata: calcTravelSeconds(dist, 3, state.enDefaultTS),
+        ram:  calcTravelSeconds(dist, 4, state.enDefaultTS),
+        inf:  calcTravelSeconds(dist, 7, state.enDefaultTS),
+        cav:  calcTravelSeconds(dist, cavSpd, state.enDefaultTS)
+      };
+    })
+    .sort((a, b) => a.dist - b.dist);
+
+  const tbody = document.getElementById('enemy-tbody');
+  if (!enemies.length) {
+    tbody.innerHTML = `<tr><td colspan="12" class="ctr" style="padding:14px;">No enemy alliances selected in Setup &amp; Alliances (1-3).</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = enemies.map((e, i) => `
+    <tr>
+      <td class="ctr">${i + 1}</td>
+      <td class="bold">${e.alliance}</td>
+      <td>${e.player}</td>
+      <td>${e.name}</td>
+      <td class="ctr">${e.x}</td>
+      <td class="ctr">${e.y}</td>
+      <td>${e.tribe}</td>
+      <td class="num v-div">${e.dist.toFixed(1)}</td>
+      <td class="num red-txt">${fmtTime(e.cata)}<br><small style="color:#555;font-weight:normal;">${fmtClock(arrMs - e.cata * 1000)}</small></td>
+      <td class="num">${fmtTime(e.ram)}<br><small style="color:#555;">${fmtClock(arrMs - e.ram * 1000)}</small></td>
+      <td class="num">${fmtTime(e.inf)}</td>
+      <td class="num">${fmtTime(e.cav)}</td>
+    </tr>
+  `).join('');
+}
+
+function refreshAll() {
+  document.getElementById('cfg-speed').value = String(state.speed);
+  document.getElementById('cfg-mapsize').value = state.mapSize;
+  document.getElementById('cfg-ts-bonus').value = String(state.tsBonus);
+  document.getElementById('cfg-tx').value = state.targetX;
+  document.getElementById('cfg-ty').value = state.targetY;
+  document.getElementById('cfg-arrival').value = state.arrivalISO;
+  document.getElementById('cfg-our-ts').value = state.ourDefaultTS;
+  document.getElementById('cfg-en-ts').value = state.enDefaultTS;
+
+  populateAllianceDropdowns();
+  updateAllianceCounts();
+  renderResults();
+  renderOverrides();
+  renderEnemyAnalysis();
+}
+
+window.onload = function () {
+  loadLocal();
+  refreshAll();
+};
+</script>
+</body>
+</html>
