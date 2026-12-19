@@ -46,9 +46,7 @@
     cursor: pointer;
     margin-bottom: -2px;
   }
-  .sheet-tab:hover {
-    background: #ffffff;
-  }
+  .sheet-tab:hover { background: #ffffff; }
   .sheet-tab.active {
     background: #0d2f5e;
     color: #ffffff;
@@ -62,10 +60,7 @@
     padding-bottom: 3px;
   }
 
-  .workbook {
-    padding: 8px;
-    max-width: 100%;
-  }
+  .workbook { padding: 8px; max-width: 100%; }
 
   .section-bar {
     background: #0d2f5e;
@@ -82,19 +77,10 @@
     flex-wrap: wrap;
     gap: 6px;
   }
-  .section-bar.green {
-    background: #1b6633;
-    border-color: #1b6633;
-  }
-  .section-bar.red {
-    background: #b3261e;
-    border-color: #b3261e;
-  }
+  .section-bar.green { background: #1b6633; border-color: #1b6633; }
+  .section-bar.red { background: #b3261e; border-color: #b3261e; }
 
-  .table-scroll {
-    width: 100%;
-    overflow-x: auto;
-  }
+  .table-scroll { width: 100%; overflow-x: auto; }
   table.grid {
     width: 100%;
     border-collapse: collapse;
@@ -124,27 +110,11 @@
     text-align: center;
     padding: 5px 6px;
   }
-  table.grid thead th.th-navy {
-    background: #0d2f5e;
-    color: #ffffff;
-    font-weight: bold;
-    text-align: center;
-    padding: 5px 6px;
-  }
-  table.grid thead th.th-left {
-    text-align: left;
-  }
-  table.grid tbody tr:nth-child(even) td {
-    background: #f9f9f9;
-  }
-  table.grid tbody tr:hover td {
-    background: #eef5ff;
-  }
+  table.grid thead th.th-left { text-align: left; }
+  table.grid tbody tr:nth-child(even) td { background: #f9f9f9; }
+  table.grid tbody tr:hover td { background: #eef5ff; }
 
-  td.cell-input {
-    background: #fff9e6 !important;
-    padding: 0 !important;
-  }
+  td.cell-input { background: #fff9e6 !important; padding: 0 !important; }
   td.cell-input input,
   td.cell-input select {
     width: 100%;
@@ -194,37 +164,16 @@
     font-size: 10px;
   }
 
-  .v-div {
-    border-left: 2px solid #1b5e9c !important;
-  }
-
-  .cell-label {
-    background: #f4f4f4 !important;
-    color: #111111;
-    font-weight: normal;
-  }
-  .cell-ok {
-    text-align: center;
-    font-weight: bold;
-    color: #000000;
-  }
-  .cell-warn {
-    text-align: center;
-    color: #777777;
-    font-style: italic;
-  }
-  .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
+  .v-div { border-left: 2px solid #1b5e9c !important; }
+  .cell-label { background: #f4f4f4 !important; color: #111111; font-weight: normal; }
+  .cell-ok { text-align: center; font-weight: bold; color: #000000; }
+  .cell-warn { text-align: center; color: #777777; font-style: italic; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
   .ctr { text-align: center; }
   .bold { font-weight: bold; }
-  .blue-txt { color: #0000cc; font-weight: bold; }
   .red-txt { color: #b3261e; font-weight: bold; }
   .green-txt { color: #1b6633; font-weight: bold; }
-  .override-row td {
-    background: #f0f9f2 !important;
-  }
+  .override-row td { background: #f0f9f2 !important; }
 
   .xl-btn {
     font-family: Tahoma, Arial, sans-serif;
@@ -237,25 +186,9 @@
     cursor: pointer;
   }
   .xl-btn:hover { background: #e2e2e2; }
-  .xl-btn:active { background: #d4d4d4; }
-  .xl-btn-green {
-    background: #1b6633;
-    border-color: #124723;
-    color: #ffffff;
-  }
-  .xl-btn-green:hover { background: #155228; }
-  .xl-btn-navy {
-    background: #0d2f5e;
-    border-color: #081e3d;
-    color: #ffffff;
-  }
-  .xl-btn-navy:hover { background: #092347; }
-  .xl-btn-red {
-    background: #b3261e;
-    border-color: #7d1a14;
-    color: #ffffff;
-  }
-  .xl-btn-red:hover { background: #941e18; }
+  .xl-btn-green { background: #1b6633; border-color: #124723; color: #ffffff; }
+  .xl-btn-navy { background: #0d2f5e; border-color: #081e3d; color: #ffffff; }
+  .xl-btn-red { background: #b3261e; border-color: #7d1a14; color: #ffffff; }
 
   .toolbar {
     display: flex;
@@ -266,12 +199,8 @@
     border: 1px solid #c0c0c0;
     border-top: none;
     padding: 5px 8px;
-    margin-bottom: 0;
   }
-  .toolbar label {
-    font-weight: bold;
-    color: #222222;
-  }
+  .toolbar label { font-weight: bold; color: #222222; }
   .toolbar input,
   .toolbar select {
     font-family: Tahoma, Arial, sans-serif;
@@ -330,7 +259,6 @@
 <div class="workbook">
 
   <section id="sheet-setup">
-
     <div class="section-bar">1 &nbsp;SERVER &amp; MAP.SQL</div>
     <table class="grid">
       <tbody>
@@ -519,6 +447,7 @@
         <thead>
           <tr>
             <th class="th-green" style="width:170px;">Player<br>(optional)</th>
+            <th class="th-green" style="width:190px;">Village<br>(optional)</th>
             <th class="th-green" style="width:62px;">X</th>
             <th class="th-green" style="width:62px;">Y</th>
             <th class="th-green" style="width:65px;">TS<br>level</th>
@@ -599,8 +528,6 @@
   </section>
 
 </div>
-
-<datalist id="players-datalist"></datalist>
 
 <div id="toast"></div>
 
@@ -689,6 +616,10 @@ let state = {
   ],
   rowTS: {}
 };
+
+function escapeAttr(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 
 function toast(msg, type = '') {
   const el = document.getElementById('toast');
@@ -870,6 +801,23 @@ function getAllUniqueAlliances() {
   return Array.from(set).sort((a, b) => a.localeCompare(b));
 }
 
+function getSelectedOurPlayers() {
+  const ourSet = new Set(state.ourAllies.filter(Boolean));
+  const players = new Set();
+  state.villages.forEach(v => {
+    if (ourSet.has(v.alliance) && v.player && v.player.trim()) players.add(v.player.trim());
+  });
+  return Array.from(players).sort((a, b) => a.localeCompare(b));
+}
+
+function getVillagesForPlayer(playerName) {
+  if (!playerName) return [];
+  const lower = playerName.trim().toLowerCase();
+  return state.villages
+    .filter(v => (v.player || '').trim().toLowerCase() === lower)
+    .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+}
+
 function populateAllianceDropdowns() {
   const tags = getAllUniqueAlliances();
   const ids = [
@@ -878,19 +826,14 @@ function populateAllianceDropdowns() {
   ];
   ids.forEach(([id, val]) => {
     const sel = document.getElementById(id);
-    sel.innerHTML = `<option value=""></option>` + tags.map(t => `<option value="${t}" ${t === val ? 'selected' : ''}>${t}</option>`).join('');
+    sel.innerHTML = `<option value=""></option>` + tags.map(t => `<option value="${escapeAttr(t)}" ${t === val ? 'selected' : ''}>${escapeAttr(t)}</option>`).join('');
   });
 
   const activeOur = state.ourAllies.filter(Boolean);
   const fAlly = document.getElementById('filter-ally');
   const prev = fAlly.value;
   fAlly.innerHTML = `<option value="ALL">All Selected (${activeOur.join(', ') || 'None'})</option>` +
-    activeOur.map(a => `<option value="${a}" ${a === prev ? 'selected' : ''}>${a}</option>`).join('');
-
-  const players = new Set();
-  state.villages.filter(v => activeOur.includes(v.alliance)).forEach(v => players.add(v.player));
-  const dl = document.getElementById('players-datalist');
-  dl.innerHTML = Array.from(players).sort().map(p => `<option value="${p}"></option>`).join('');
+    activeOur.map(a => `<option value="${escapeAttr(a)}" ${a === prev ? 'selected' : ''}>${escapeAttr(a)}</option>`).join('');
 }
 
 function saveSetup() {
@@ -948,9 +891,9 @@ function updateAllianceCounts() {
 function buildUnitOptionsHTML(groups, selectedVal) {
   let html = `<option value="">(tribe default)</option>`;
   groups.forEach(g => {
-    html += `<optgroup label="${g.group}">`;
+    html += `<optgroup label="${escapeAttr(g.group)}">`;
     g.units.forEach(u => {
-      html += `<option value="${u.name}" ${u.name === selectedVal ? 'selected' : ''}>${u.name} (${u.s})</option>`;
+      html += `<option value="${escapeAttr(u.name)}" ${u.name === selectedVal ? 'selected' : ''}>${escapeAttr(u.name)} (${u.s})</option>`;
     });
     html += `</optgroup>`;
   });
@@ -960,21 +903,43 @@ function buildUnitOptionsHTML(groups, selectedVal) {
 function renderOverrides() {
   const tbody = document.getElementById('override-tbody');
   if (!state.overrides.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="ctr" style="padding:10px; color:#666;">No overrides yet. Click <strong>+ Add Row</strong> to override a player or specific village.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="ctr" style="padding:10px; color:#666;">No overrides yet. Click <strong>+ Add Row</strong> to override a player or specific village.</td></tr>`;
     return;
   }
-  tbody.innerHTML = state.overrides.map((o, i) => `
-    <tr>
-      <td class="cell-input"><input list="players-datalist" value="${o.player || ''}" placeholder="Pick player..." onchange="updateOverride(${i}, 'player', this.value)" /></td>
-      <td class="cell-input center"><input type="number" value="${o.x}" placeholder="all" onchange="updateOverride(${i}, 'x', this.value)" /></td>
-      <td class="cell-input center"><input type="number" value="${o.y}" placeholder="all" onchange="updateOverride(${i}, 'y', this.value)" /></td>
-      <td class="cell-input center"><input type="number" min="0" max="20" value="${o.ts}" placeholder="${state.ourDefaultTS}" onchange="updateOverride(${i}, 'ts', this.value)" /></td>
-      <td class="cell-input"><select onchange="updateOverride(${i}, 'inf', this.value)">${buildUnitOptionsHTML(INFANTRY_UNITS, o.inf)}</select></td>
-      <td class="cell-input"><select onchange="updateOverride(${i}, 'cav', this.value)">${buildUnitOptionsHTML(CAVALRY_UNITS, o.cav)}</select></td>
-      <td class="cell-input"><input type="text" value="${o.note || ''}" placeholder="e.g. off village / night def" onchange="updateOverride(${i}, 'note', this.value)" /></td>
-      <td class="ctr"><button class="xl-btn xl-btn-red" style="padding:1px 6px;" onclick="deleteOverride(${i})">X</button></td>
-    </tr>
-  `).join('');
+  const allPlayers = getSelectedOurPlayers();
+  tbody.innerHTML = state.overrides.map((o, i) => {
+    const pVal = o.player || '';
+    const pLower = pVal.trim().toLowerCase();
+    const playerOptions =
+      `<option value="">-- pick player --</option>` +
+      (pVal && !allPlayers.some(p => p.toLowerCase() === pLower) ? `<option value="${escapeAttr(pVal)}" selected>${escapeAttr(pVal)}</option>` : '') +
+      allPlayers.map(p => `<option value="${escapeAttr(p)}" ${p.toLowerCase() === pLower ? 'selected' : ''}>${escapeAttr(p)}</option>`).join('');
+
+    const pVillages = getVillagesForPlayer(pVal);
+    const hasCoords = o.x !== '' && o.y !== '';
+    const matchedV = hasCoords ? pVillages.find(v => v.x === parseInt(o.x, 10) && v.y === parseInt(o.y, 10)) : null;
+    const selectedKey = matchedV ? `${matchedV.x}|${matchedV.y}` : '';
+    const villageOptions =
+      `<option value="">-- all villages --</option>` +
+      pVillages.map(v => {
+        const key = `${v.x}|${v.y}`;
+        return `<option value="${key}" ${key === selectedKey ? 'selected' : ''}>${escapeAttr(`${v.name} (${v.x}|${v.y})`)}</option>`;
+      }).join('');
+
+    return `
+      <tr>
+        <td class="cell-input"><select onchange="updateOverridePlayer(${i}, this.value)">${playerOptions}</select></td>
+        <td class="cell-input"><select onchange="updateOverrideVillage(${i}, this.value)">${villageOptions}</select></td>
+        <td class="cell-input center"><input type="number" value="${escapeAttr(o.x)}" placeholder="all" onchange="updateOverrideCoords(${i}, 'x', this.value)" /></td>
+        <td class="cell-input center"><input type="number" value="${escapeAttr(o.y)}" placeholder="all" onchange="updateOverrideCoords(${i}, 'y', this.value)" /></td>
+        <td class="cell-input center"><input type="number" min="0" max="20" value="${escapeAttr(o.ts)}" placeholder="${state.ourDefaultTS}" onchange="updateOverride(${i}, 'ts', this.value)" /></td>
+        <td class="cell-input"><select onchange="updateOverride(${i}, 'inf', this.value)">${buildUnitOptionsHTML(INFANTRY_UNITS, o.inf)}</select></td>
+        <td class="cell-input"><select onchange="updateOverride(${i}, 'cav', this.value)">${buildUnitOptionsHTML(CAVALRY_UNITS, o.cav)}</select></td>
+        <td class="cell-input"><input type="text" value="${escapeAttr(o.note || '')}" placeholder="e.g. off village / night def" onchange="updateOverride(${i}, 'note', this.value)" /></td>
+        <td class="ctr"><button class="xl-btn xl-btn-red" style="padding:1px 6px;" onclick="deleteOverride(${i})">X</button></td>
+      </tr>
+    `;
+  }).join('');
 }
 
 function addOverrideRow() {
@@ -986,6 +951,44 @@ function addOverrideRow() {
 function updateOverride(idx, field, val) {
   state.overrides[idx][field] = val;
   saveLocal();
+  renderResults();
+}
+
+function updateOverridePlayer(idx, val) {
+  state.overrides[idx].player = val;
+  state.overrides[idx].x = '';
+  state.overrides[idx].y = '';
+  saveLocal();
+  renderOverrides();
+  renderResults();
+}
+
+function updateOverrideVillage(idx, key) {
+  if (!key) {
+    state.overrides[idx].x = '';
+    state.overrides[idx].y = '';
+  } else {
+    const parts = key.split('|');
+    state.overrides[idx].x = parts[0];
+    state.overrides[idx].y = parts[1];
+  }
+  saveLocal();
+  renderOverrides();
+  renderResults();
+}
+
+function updateOverrideCoords(idx, axis, val) {
+  state.overrides[idx][axis] = val;
+  const xVal = state.overrides[idx].x;
+  const yVal = state.overrides[idx].y;
+  if (xVal !== '' && yVal !== '') {
+    const xNum = parseInt(xVal, 10);
+    const yNum = parseInt(yVal, 10);
+    const match = state.villages.find(v => v.x === xNum && v.y === yNum);
+    if (match) state.overrides[idx].player = match.player;
+  }
+  saveLocal();
+  renderOverrides();
   renderResults();
 }
 
@@ -1049,9 +1052,11 @@ function renderResults() {
     ${showCav ? '<th class="th-green">Cavalry<br>travel time</th>' : ''}
   `;
 
+  const hasDefFilter = state.overrides.some(o => (o.player && o.player.trim()) || (o.x !== '' && o.y !== ''));
   const rows = state.villages
     .filter(v => ourSet.has(v.alliance))
     .filter(v => fAlly === 'ALL' || v.alliance === fAlly)
+    .filter(v => !hasDefFilter || !!findOverride(v))
     .map(v => {
       const ov = findOverride(v);
       const def = TRIBE_DEFAULTS[v.tribe] || TRIBE_DEFAULTS.Romans;
@@ -1088,15 +1093,15 @@ function renderResults() {
   tbody.innerHTML = rows.map((r, i) => `
     <tr class="${r.isOverride ? 'override-row' : ''}">
       <td class="ctr">${i + 1}</td>
-      <td>${r.alliance}</td>
-      <td class="bold">${r.player}</td>
-      <td>${r.name}</td>
+      <td>${escapeAttr(r.alliance)}</td>
+      <td class="bold">${escapeAttr(r.player)}</td>
+      <td>${escapeAttr(r.name)}</td>
       <td class="ctr v-div">${r.x}</td>
       <td class="ctr">${r.y}</td>
-      <td>${r.tribe}</td>
-      <td class="${r.isOverride ? 'green-txt' : ''}">${r.source}</td>
-      ${showInf ? `<td>${r.infUnit}</td>` : ''}
-      ${showCav ? `<td>${r.cavUnit}</td>` : ''}
+      <td>${escapeAttr(r.tribe)}</td>
+      <td class="${r.isOverride ? 'green-txt' : ''}">${escapeAttr(r.source)}</td>
+      ${showInf ? `<td>${escapeAttr(r.infUnit)}</td>` : ''}
+      ${showCav ? `<td>${escapeAttr(r.cavUnit)}</td>` : ''}
       <td class="ctr"><input class="ts-live-input" type="number" min="0" max="20" value="${r.ts}" onchange="updateRowTS('${r.key}', this.value)" /></td>
       <td class="num">${r.dist.toFixed(1)}</td>
       ${showInf ? `<td class="num bold">${fmtTime(r.infSec)}${r.goldUp ? `<span class="gold-badge">Gold up to TS ${r.ts}</span>` : ''}</td>` : ''}
@@ -1143,12 +1148,12 @@ function renderEnemyAnalysis() {
   tbody.innerHTML = enemies.map((e, i) => `
     <tr>
       <td class="ctr">${i + 1}</td>
-      <td class="bold">${e.alliance}</td>
-      <td>${e.player}</td>
-      <td>${e.name}</td>
+      <td class="bold">${escapeAttr(e.alliance)}</td>
+      <td>${escapeAttr(e.player)}</td>
+      <td>${escapeAttr(e.name)}</td>
       <td class="ctr">${e.x}</td>
       <td class="ctr">${e.y}</td>
-      <td>${e.tribe}</td>
+      <td>${escapeAttr(e.tribe)}</td>
       <td class="num v-div">${e.dist.toFixed(1)}</td>
       <td class="num red-txt">${fmtTime(e.cata)}<br><small style="color:#555;font-weight:normal;">${fmtClock(arrMs - e.cata * 1000)}</small></td>
       <td class="num">${fmtTime(e.ram)}<br><small style="color:#555;">${fmtClock(arrMs - e.ram * 1000)}</small></td>
